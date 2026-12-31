@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta property="og:title" content="Shahnoza — Sen uchun maxsus sovg'a ❤️" />
+<meta property="og:description" content="Moskvadan Buxoroga 2 648 km... Sovg'ani ochib ko'r ✨" />
+<meta property="og:image" content="https://laziz1880.github.io/shahnoza/preview.jpg" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#0b0709" />
+<title>Shahnoza uchun — Moskvadan maxsus 3D sovg'a ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #050406;
+    overflow: hidden;
+    font-family: 'Cormorant Garamond', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+    color: #f6e7cf;
+    user-select: none;
+  }
+  #stage-wrap {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #120d10 0%, #040305 80%);
+  }
+  canvas#stage {
+    width: 100vw;
+    height: 100vh;
+    max-width: calc(100vh * 9 / 16);
+    max-height: calc(100vw * 16 / 9);
+    display: block;
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
+  }
+  body.capture-mode canvas#stage {
+    width: 1080px !important;
+    height: 1920px !important;
+    max-width: none !important;
+    max-height: none !important;
+  }
+
+  #intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    text-align: center;
+    background: radial-gradient(circle at 50% 38%, rgba(46, 26, 22, 0.92) 0%, rgba(7, 5, 8, 0.98) 72%);
+    backdrop-filter: blur(10px);
+    transition: opacity 0.9s ease, visibility 0.9s ease;
+  }
+  #intro-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .intro-badge {
+    font-size: 13px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: #d8b27c;
+    margin-bottom: 18px;
+    opacity: 0.9;
+  }
+  .intro-name {
+    font-family: 'Great Vibes', 'Gabriola', 'Palatino Linotype', Georgia, cursive;
+    font-size: clamp(48px, 12vw, 72px);
+    font-weight: 400;
+    color: #fbe6c5;
+    text-shadow: 0 4px 28px rgba(235, 179, 108, 0.45);
+    margin-bottom: 12px;
+    line-height: 1.15;
+  }
+  .intro-sub {
+    font-size: clamp(18px, 4.5vw, 23px);
+    font-style: italic;
+    color: rgba(246, 231, 207, 0.86);
+    max-width: 320px;
+    line-height: 1.5;
+    margin-bottom: 38px;
+  }
+  #start-btn {
+    position: relative;
+    cursor: pointer;
+    border: 1px solid rgba(236, 192, 128, 0.65);
+    background: linear-gradient(135deg, rgba(219, 168, 98, 0.25) 0%, rgba(154, 96, 52, 0.35) 100%);
+    color: #fff2dc;
+    padding: 16px 38px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 18px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    box-shadow: 0 0 32px rgba(226, 172, 103, 0.28), inset 0 0 16px rgba(255, 224, 178, 0.15);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: pulseGlow 2.4s infinite ease-in-out;
+  }
+  #start-btn:hover, #start-btn:active {
+    transform: scale(1.04);
+    box-shadow: 0 0 45px rgba(238, 186, 118, 0.5);
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 24px rgba(226, 172, 103, 0.25), 0 0 0 0 rgba(226, 172, 103, 0.35); }
+    50% { box-shadow: 0 0 38px rgba(226, 172, 103, 0.48), 0 0 0 12px rgba(226, 172, 103, 0); }
+  }
+  .intro-hint {
+    margin-top: 18px;
+    font-size: 14px;
+    color: rgba(216, 178, 124, 0.75);
+    letter-spacing: 0.06em;
+  }
+
+  #hud-controls {
+    position: fixed;
+    bottom: max(20px, env(safe-area-inset-bottom, 20px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    display: flex;
+    gap: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+    white-space: nowrap;
+  }
+  #hud-controls.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .hud-btn {
+    cursor: pointer;
+    border: 1px solid rgba(236, 192, 128, 0.45);
+    background: rgba(16, 11, 13, 0.76);
+    backdrop-filter: blur(8px);
+    color: #f7e4c6;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .hud-btn:active { transform: scale(0.96); }
+
+  #mute-btn {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top, 16px));
+    right: 16px;
+    z-index: 16;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(236, 192, 128, 0.35);
+    background: rgba(15, 10, 12, 0.58);
+    backdrop-filter: blur(6px);
+    color: #f6dfc0;
+    font-size: 18px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  #mute-btn.visible { display: flex; }
+  body.capture-mode #intro-overlay,
+  body.capture-mode #hud-controls,
+  body.capture-mode #mute-btn {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="stage" width="1080" height="1920"></canvas>
+  </div>
+
+  <div id="intro-overlay">
+    <div class="intro-badge">MOSKVA ✦ BUXORO</div>
+    <div class="intro-name">Shahnoza</div>
+    <div class="intro-sub">Moskvadan sen uchun maxsus Yangi yil sovg'asi keldi...</div>
+    <button id="start-btn">Sovg'ani ochish ✨</button>
+    <div class="intro-hint">🔊 Ovozni yoqib tomosha qiling</div>
+  </div>
+
+  <button id="mute-btn" aria-label="Ovoz">🔊</button>
+
+  <div id="hud-controls">
+    <button class="hud-btn" id="view-tower-btn">🏙 Bino ekrani</button>
+    <button class="hud-btn" id="view-letter-btn">💌 Maktub</button>
+    <button class="hud-btn" id="replay-btn">↻ Qayta ko'rish</button>
+  </div>
+
+  <audio id="bg-music" preload="auto" loop src="./music.mp3"></audio>
+
+<script>
+(() => {
+  const W = 1080, H = 1920;
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const params = new URLSearchParams(window.location.search);
+  const IS_CAPTURE = params.get('capture') === '1';
+  if (IS_CAPTURE) document.body.classList.add('capture-mode');
+
+  const skyscraperImg = new Image();
+  const portraitImg = new Image();
+  let assetsReady = false;
+  let loadedCount = 0;
+
+  function onAssetLoad() {
+    loadedCount++;
+    if (loadedCount >= 2) {
+      buildPortraitLedGrid();
+      assetsReady = true;
+      window.__ASSETS_READY__ = true;
+      if (!IS_CAPTURE && !started) {
+        renderFrame(0.6);
+      }
+    }
+  }
+  skyscraperImg.onload = onAssetLoad;
+  portraitImg.onload = onAssetLoad;
+  skyscraperImg.src = "./skyscraper.jpg";
+  portraitImg.src = "./portrait.jpg";
+
+  const DEG = Math.PI / 180;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeInOutCubic = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+
+  const MOSCOW = { lat: 55.7558, lon: 37.6173, city: "MOSKVA", name: "Abdulaziz" };
+  const BUKHARA = { lat: 39.7747, lon: 64.4286, city: "BUXORO", name: "Shahnoza" };
+  const TOTAL_KM = 2648;
+
+  const UZB_BORDER = [
+    [45.59, 55.99], [45.58, 58.50], [44.80, 58.65], [44.10, 59.55],
+    [43.65, 60.50], [43.75, 61.60], [43.15, 62.05], [43.50, 63.10],
+    [43.00, 64.50], [42.30, 66.05], [41.35, 66.65], [41.15, 67.90],
+    [40.85, 68.30], [41.30, 68.65], [41.95, 69.30], [42.24, 70.35],
+    [42.08, 70.95], [41.65, 70.55], [41.32, 70.20], [40.95, 70.65],
+    [41.45, 71.25], [41.58, 71.85], [41.25, 72.45], [40.82, 73.13],
+    [40.55, 72.75], [40.28, 71.90], [40.22, 71.05], [40.45, 70.45],
+    [40.20, 69.35], [40.35, 69.00], [39.95, 68.85], [39.55, 68.50],
+    [39.42, 67.65], [38.95, 67.85], [38.50, 68.05], [37.85, 67.75],
+    [37.18, 67.35], [37.23, 66.75], [37.55, 66.50], [38.05, 65.50],
+    [38.50, 64.55], [38.95, 63.85], [39.55, 63.05], [40.20, 62.35],
+    [41.10, 61.85], [41.25, 60.10], [41.80, 59.85], [42.25, 58.85],
+    [41.95, 57.10], [41.32, 55.98], [45.59, 55.99]
+  ];
+
+  const CASPIAN_SEA = [
+    [47.1, 49.0], [46.5, 47.7], [45.5, 47.2], [44.2, 46.8], [42.9, 47.6],
+    [41.5, 48.6], [40.4, 49.9], [40.1, 50.4], [39.2, 49.3], [38.4, 48.9],
+    [37.4, 49.5], [36.7, 51.2], [36.8, 53.6], [37.5, 54.0], [39.5, 53.3],
+    [40.8, 52.9], [41.3, 54.2], [41.9, 53.8], [41.5, 52.6], [42.8, 52.2],
+    [43.6, 51.2], [44.6, 50.3], [45.3, 51.6], [46.3, 53.1], [47.0, 51.9]
+  ];
+  const BLACK_SEA = [
+    [46.5, 30.7], [45.2, 29.7], [43.2, 27.9], [41.3, 29.0], [41.2, 31.5],
+    [42.0, 35.1], [41.0, 37.5], [41.1, 40.5], [41.8, 41.7], [43.4, 40.0],
+    [44.7, 37.6], [45.3, 36.6], [46.3, 38.2], [47.1, 39.0], [46.8, 36.5],
+    [45.9, 34.8], [44.4, 33.8], [45.4, 32.5], [46.5, 31.8]
+  ];
+  const ARAL_BASIN = [
+    [46.7, 59.4], [46.4, 61.5], [45.2, 61.2], [43.7, 60.2],
+    [43.6, 58.6], [44.8, 58.3], [46.0, 58.6]
+  ];
+  const BALKHASH_LAKE = [
+    [46.8, 73.5], [46.8, 75.8], [46.4, 78.9], [45.6, 79.2],
+    [45.1, 77.0], [45.0, 74.0], [45.9, 73.4]
+  ];
+  const PERSIAN_GULF = [
+    [30.2, 48.0], [29.4, 50.6], [27.2, 52.5], [26.6, 56.3], [24.2, 58.8],
+    [22.5, 59.8], [24.1, 54.5], [24.7, 51.5], [27.5, 49.3]
+  ];
+  const MED_SEA = [
+    [45.5, 13.0], [41.0, 17.5], [37.5, 15.0], [36.5, 22.5], [40.5, 26.0],
+    [36.8, 28.5], [36.2, 35.9], [31.5, 34.5], [31.0, 29.0], [32.5, 20.0],
+    [31.0, 16.0], [37.0, 10.5], [36.0, -5.0], [43.0, 3.5], [44.0, 9.0]
+  ];
+  const RED_SEA = [
+    [29.9, 32.5], [27.8, 34.5], [22.0, 38.9], [13.0, 43.3],
+    [12.5, 42.5], [19.5, 37.2], [27.5, 33.2]
+  ];
+  const BALTIC_SEA = [
+    [65.8, 24.1], [63.5, 21.0], [60.2, 20.0], [60.0, 29.8], [59.4, 24.5],
+    [56.5, 21.0], [54.5, 18.8], [54.0, 11.0], [57.5, 11.8], [59.3, 18.2]
+  ];
+
+  function pointInPoly(lat, lon, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const yi = poly[i][0], xi = poly[i][1];
+      const yj = poly[j][0], xj = poly[j][1];
+      const intersect = ((yi > lat) !== (yj > lat)) &&
+        (lon < (xj - xi) * (lat - yi) / (yj - yi + 1e-9) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function isLand(lat, lon) {
+    let arcticCoast = 70.5 + 3.2 * Math.sin(lon * 0.085) + 2.1 * Math.cos(lon * 0.21 + 0.6) + 1.4 * Math.sin(lon * 0.43);
+    if (lon > 12 && lon < 32) arcticCoast = Math.max(arcticCoast, 71.2 - 0.12 * Math.abs(lon - 22));
+    if (lon >= 33 && lon <= 46) arcticCoast -= 3.6 * Math.exp(-Math.pow((lon - 39.5) / 4.2, 2));
+    if (lon >= 65 && lon <= 76) arcticCoast -= 3.2 * Math.exp(-Math.pow((lon - 71.0) / 3.8, 2));
+    if (lat > arcticCoast) return false;
+
+    const westCoast = -9.5 + 3.5 * Math.sin(lat * 0.22) + (lat > 50 ? 0.45 * (lat - 50) : 0);
+    if (lon < westCoast || lon > 145) return false;
+    if (lat < 10.5 + 2.5 * Math.sin(lon * 0.11)) return false;
+
+    if (lat < 24.8 && lon > 59.5 && lon < 71.5) return false;
+    if (lat < 21.0 && lon > 72.0 && lon < 78.0 && Math.abs(lon - 75) > (lat - 8)*0.45) return false;
+    if (lon >= 46.5 && lon <= 54.5 && lat >= 36.5 && lat <= 47.2 && pointInPoly(lat, lon, CASPIAN_SEA)) return false;
+    if (lon >= 27.5 && lon <= 42.0 && lat >= 40.9 && lat <= 47.3 && pointInPoly(lat, lon, BLACK_SEA)) return false;
+    if (lon >= 58.1 && lon <= 61.7 && lat >= 43.4 && lat <= 46.8 && pointInPoly(lat, lon, ARAL_BASIN)) return false;
+    if (lon >= 73.2 && lon <= 79.4 && lat >= 44.9 && lat <= 47.0 && pointInPoly(lat, lon, BALKHASH_LAKE)) return false;
+    if (lon >= 47.8 && lon <= 60.0 && lat >= 22.4 && lat <= 30.5 && pointInPoly(lat, lon, PERSIAN_GULF)) return false;
+    if (lon >= -5.5 && lon <= 36.2 && lat >= 30.8 && lat <= 45.8 && pointInPoly(lat, lon, MED_SEA)) return false;
+    if (lon >= 32.2 && lon <= 43.6 && lat >= 12.4 && lat <= 30.1 && pointInPoly(lat, lon, RED_SEA)) return false;
+    if (lon >= 10.8 && lon <= 30.0 && lat >= 53.8 && lat <= 66.0 && pointInPoly(lat, lon, BALTIC_SEA)) return false;
+    return true;
+  }
+
+  const globeDots = [];
+  {
+    const dLat = 0.54;
+    let row = 0;
+    for (let lat = 8; lat <= 86; lat += dLat, row++) {
+      const cosLat = Math.cos(lat * DEG);
+      const dLon = dLat / Math.max(0.14, cosLat);
+      const offset = (row % 2) * (dLon * 0.5);
+      for (let lon = -30 + offset; lon <= 140; lon += dLon) {
+        const land = isLand(lat, lon);
+        if (!land && ((row + Math.floor(lon)) % 4 !== 0)) continue;
+        const inUzb = land && lon >= 55.8 && lon <= 73.3 && lat >= 37.0 && lat <= 45.7 && pointInPoly(lat, lon, UZB_BORDER);
+        const dMow = Math.hypot((lat - MOSCOW.lat), (lon - MOSCOW.lon)*0.6);
+        const dBuk = Math.hypot((lat - BUKHARA.lat), (lon - BUKHARA.lon)*0.75);
+        const wave = 0.75 + 0.25 * Math.sin(lat * 0.37 + lon * 0.29) * Math.cos(lat * 0.19 - lon * 0.23);
+        const boost = Math.exp(-dMow*dMow / 42) * 0.50 + Math.exp(-dBuk*dBuk / 36) * 0.55;
+        const phi = lat * DEG, lam = lon * DEG;
+        globeDots.push({
+          x: Math.cos(phi) * Math.sin(lam),
+          y: Math.sin(phi),
+          z: Math.cos(phi) * Math.cos(lam),
+          land,
+          inUzb,
+          lum: clamp(wave + boost, 0.42, 1.45)
+        });
+      }
+    }
+  }
+
+  function latLonToVec(lat, lon) {
+    const phi = lat * DEG, lam = lon * DEG;
+    return {
+      x: Math.cos(phi) * Math.sin(lam),
+      y: Math.sin(phi),
+      z: Math.cos(phi) * Math.cos(lam)
+    };
+  }
+
+  const vecMoscow = latLonToVec(MOSCOW.lat, MOSCOW.lon);
+  const vecBukhara = latLonToVec(BUKHARA.lat, BUKHARA.lon);
+  const omegaGC = Math.acos(clamp(vecMoscow.x*vecBukhara.x + vecMoscow.y*vecBukhara.y + vecMoscow.z*vecBukhara.z, -1, 1));
+
+  function slerpGC(t, altBoost = 0.045) {
+    const sO = Math.sin(omegaGC);
+    const a = Math.sin((1 - t) * omegaGC) / sO;
+    const b = Math.sin(t * omegaGC) / sO;
+    const lift = 1 + altBoost * Math.sin(t * Math.PI);
+    return {
+      x: (a * vecMoscow.x + b * vecBukhara.x) * lift,
+      y: (a * vecMoscow.y + b * vecBukhara.y) * lift,
+      z: (a * vecMoscow.z + b * vecBukhara.z) * lift
+    };
+  }
+
+  function projectGlobeVec(v, camLat, camLon, radius, cx, cy) {
+    const cL = Math.cos(-camLon * DEG), sL = Math.sin(-camLon * DEG);
+    const x1 = v.x * cL + v.z * sL;
+    const y1 = v.y;
+    const z1 = -v.x * sL + v.z * cL;
+    const cP = Math.cos(camLat * DEG), sP = Math.sin(camLat * DEG);
+    const x2 = x1;
+    const y2 = y1 * cP - z1 * sP;
+    const z2 = y1 * sP + z1 * cP;
+    const camDist = 2.65;
+    const persp = camDist / Math.max(0.2, camDist - z2);
+    return {
+      sx: cx + x2 * radius * persp * 0.72,
+      sy: cy - y2 * radius * persp * 0.72,
+      z: z2,
+      scale: persp
+    };
+  }
+
+  // Full-width uncropped LED portrait band + dedicated rose-pink Heart header & Shahnoza neon footer!
+  const LED_COLS = 112;
+  const LED_ROWS = 348;
+  const HEADER_ROWS = 78;
+  const FOOTER_ROWS = 58;
+  const PHOTO_ROWS = LED_ROWS - HEADER_ROWS - FOOTER_ROWS;
+  let portraitPixels = null;
+
+  function buildPortraitLedGrid() {
+    const off = document.createElement('canvas');
+    off.width = LED_COLS;
+    off.height = PHOTO_ROWS;
+    const octx = off.getContext('2d');
+    const iw = portraitImg.width, ih = portraitImg.height;
+    const keepH = Math.min(ih, Math.round(iw / (LED_COLS / PHOTO_ROWS)));
+    octx.drawImage(portraitImg, 0, 0, iw, keepH, 0, 0, LED_COLS, PHOTO_ROWS);
+    portraitPixels = octx.getImageData(0, 0, LED_COLS, PHOTO_ROWS).data;
+  }
+
+  const particles = Array.from({ length: 72 }, (_, i) => ({
+    x: ((i * 173.7) % 1) * W,
+    y: ((i * 293.3) % 1) * H,
+    r: 1.4 + (i % 5) * 0.7,
+    vx: Math.sin(i * 1.7) * 14,
+    vy: 18 + (i % 7) * 9,
+    phase: i * 0.9,
+    gold: i % 3 !== 0
+  }));
+
+  const touchSparks = [];
+  canvas.addEventListener('pointerdown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * W;
+    const py = ((e.clientY - rect.top) / rect.height) * H;
+    for (let k = 0; k < 14; k++) {
+      const ang = (k / 14) * Math.PI * 2 + Math.random() * 0.3;
+      const spd = 60 + Math.random() * 140;
+      touchSparks.push({
+        x: px, y: py,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 30,
+        born: currentAnimTime,
+        r: 2 + Math.random() * 3.5
+      });
+    }
+  });
+
+  function drawFourPointStar(cx, cy, r, fillStyle) {
+    const ri = r * 0.32;
+    ctx.fillStyle = fillStyle;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx + ri, cy - ri);
+    ctx.lineTo(cx + r, cy);
+    ctx.lineTo(cx + ri, cy + ri);
+    ctx.lineTo(cx, cy + r);
+    ctx.lineTo(cx - ri, cy + ri);
+    ctx.lineTo(cx - r, cy);
+    ctx.lineTo(cx - ri, cy - ri);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawGoldenAirplane(x, y, angleRad, size, bank = 0, alpha = 1) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(angleRad);
+
+    const glow = ctx.createRadialGradient(0, 0, size * 0.05, 0, 0, size * 1.2);
+    glow.addColorStop(0, 'rgba(255, 214, 138, 0.50)');
+    glow.addColorStop(0.5, 'rgba(235, 172, 84, 0.14)');
+    glow.addColorStop(1, 'rgba(235, 172, 84, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 1.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    const noseX = size * 0.65, noseY = 0;
+    const tailX = -size * 0.48;
+    const wingSpread = size * (0.44 + bank * 0.08);
+
+    const gTop = ctx.createLinearGradient(tailX, -wingSpread, noseX, 0);
+    gTop.addColorStop(0, '#e3ad5b');
+    gTop.addColorStop(0.55, '#fce1a6');
+    gTop.addColorStop(1, '#fff6dc');
+    ctx.fillStyle = gTop;
+    ctx.beginPath();
+    ctx.moveTo(noseX, noseY);
+    ctx.lineTo(tailX, -wingSpread);
+    ctx.lineTo(tailX * 0.68, -size * 0.07);
+    ctx.closePath();
+    ctx.fill();
+
+    const gCrease = ctx.createLinearGradient(tailX, 0, noseX, 0);
+    gCrease.addColorStop(0, '#8d5b1e');
+    gCrease.addColorStop(1, '#cfa052');
+    ctx.fillStyle = gCrease;
+    ctx.beginPath();
+    ctx.moveTo(noseX, noseY);
+    ctx.lineTo(tailX * 0.68, -size * 0.07);
+    ctx.lineTo(tailX * 0.82, size * 0.09);
+    ctx.closePath();
+    ctx.fill();
+
+    const gBot = ctx.createLinearGradient(tailX, wingSpread, noseX, 0);
+    gBot.addColorStop(0, '#c28838');
+    gBot.addColorStop(0.6, '#f1c676');
+    gBot.addColorStop(1, '#ffefc7');
+    ctx.fillStyle = gBot;
+    ctx.beginPath();
+    ctx.moveTo(noseX, noseY);
+    ctx.lineTo(tailX * 0.62, size * 0.04);
+    ctx.lineTo(tailX * 0.96, wingSpread * 0.95);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 248, 224, 0.72)';
+    ctx.lineWidth = Math.max(1.2, size * 0.022);
+    ctx.beginPath();
+    ctx.moveTo(tailX, -wingSpread);
+    ctx.lineTo(noseX, noseY);
+    ctx.lineTo(tailX * 0.96, wingSpread * 0.95);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawGlobeBeacon(pt, city, personName, pulseTime, alpha, labelBelow = false) {
+    if (alpha <= 0.01 || pt.z < 0.02) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    for (let rIdx = 0; rIdx < 3; rIdx++) {
+      const cyc = ((pulseTime * 0.75 + rIdx * 0.33) % 1);
+      const rad = lerp(14, 76, cyc) * pt.scale * 0.75;
+      const rAlpha = (1 - cyc) * 0.75;
+      ctx.strokeStyle = `rgba(246, 198, 118, ${rAlpha.toFixed(3)})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(pt.sx, pt.sy, rad, rad * clamp(0.48 + pt.z * 0.52, 0.46, 0.96), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const baseR = 23 * pt.scale * 0.74;
+    ctx.strokeStyle = 'rgba(250, 208, 134, 0.92)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(pt.sx, pt.sy, baseR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.shadowColor = '#ffcf7d';
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = '#fff3d6';
+    ctx.beginPath();
+    ctx.arc(pt.sx, pt.sy, 9.5 * pt.scale * 0.74, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    const ty = labelBelow ? (pt.sy + baseR + 48) : (pt.sy - baseR - 54);
+    ctx.fillStyle = 'rgba(6, 4, 4, 0.52)';
+    ctx.beginPath();
+    ctx.ellipse(pt.sx, ty + 14, 125, 44, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(247, 224, 186, 0.94)';
+    ctx.font = '500 22px "Cormorant Garamond", "Palatino Linotype", Georgia, serif';
+    ctx.letterSpacing = '6px';
+    ctx.fillText(city, pt.sx + 3, ty);
+    ctx.letterSpacing = '0px';
+
+    ctx.fillStyle = '#ffe5b4';
+    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowBlur = 12;
+    ctx.font = 'italic 44px "Great Vibes", "Gabriola", "Cormorant Garamond", Georgia, cursive';
+    ctx.fillText(personName, pt.sx, ty + 40);
+
+    ctx.restore();
+  }
+
+  // ==================== SCENE 1: 3D GOLDEN GLOBE ====================
+  function renderGlobeScene(t) {
+    ctx.fillStyle = '#040304';
+    ctx.fillRect(0, 0, W, H);
+
+    const flyRaw = clamp((t - 1.7) / 7.4, 0, 1);
+    const flyProgress = easeInOutCubic(flyRaw);
+
+    const camTrack = easeInOutCubic(clamp((t - 1.1) / 8.2, 0, 1));
+    const camLat = lerp(MOSCOW.lat - 11.5, BUKHARA.lat - 8.5, camTrack);
+    const camLon = lerp(MOSCOW.lon + 4.5, BUKHARA.lon - 2.5, camTrack);
+
+    const diveT = smoothstep(10.65, 11.85, t);
+    const diveScale = 1 + Math.pow(diveT, 2.4) * 3.4;
+
+    const radius = 1560 * diveScale;
+    const cx = W * 0.5;
+    const cy = lerp(2010, 1930, camTrack) + Math.pow(diveT, 2) * 920;
+    const visualR = radius * 0.72 * (2.65 / (2.65 - 0.37));
+
+    const atmGrad = ctx.createRadialGradient(cx, cy, visualR * 0.85, cx, cy, visualR * 1.10);
+    atmGrad.addColorStop(0, 'rgba(65, 42, 18, 0.45)');
+    atmGrad.addColorStop(0.70, 'rgba(212, 152, 78, 0.38)');
+    atmGrad.addColorStop(0.86, 'rgba(236, 182, 108, 0.22)');
+    atmGrad.addColorStop(1, 'rgba(5, 4, 5, 0)');
+    ctx.fillStyle = atmGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, visualR * 1.11, 0, Math.PI * 2);
+    ctx.fill();
+
+    const bodyGrad = ctx.createRadialGradient(cx, cy - visualR * 0.65, visualR * 0.08, cx, cy, visualR * 1.0);
+    bodyGrad.addColorStop(0, '#20160c');
+    bodyGrad.addColorStop(0.55, '#0c0805');
+    bodyGrad.addColorStop(1, '#030203');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, visualR * 0.987, 0, Math.PI * 2);
+    ctx.fill();
+
+    const uzbGlow = smoothstep(6.5, 8.8, t);
+
+    for (let i = 0; i < globeDots.length; i++) {
+      const d = globeDots[i];
+      const p = projectGlobeVec(d, camLat, camLon, radius, cx, cy);
+      if (p.z < 0.02) continue;
+      if (p.sx < -20 || p.sx > W + 20 || p.sy < 180 || p.sy > H + 20) continue;
+
+      const limbFade = smoothstep(0.02, 0.30, p.z);
+      const bottomShadow = smoothstep(H * 0.99, H * 0.59, p.sy);
+      const vis = limbFade * (0.32 + 0.68 * bottomShadow);
+
+      if (!d.land) {
+        ctx.fillStyle = `rgba(175, 132, 76, ${(0.11 * vis).toFixed(3)})`;
+        const sz = 1.6 * p.scale * 0.7;
+        ctx.fillRect(p.sx - sz*0.5, p.sy - sz*0.5, sz, sz);
+        continue;
+      }
+
+      let lum = d.lum * vis;
+      if (d.inUzb && uzbGlow > 0.01) {
+        lum = lerp(lum, Math.min(1.6, lum * 1.55 + 0.42), uzbGlow);
+      }
+
+      const r = Math.min(255, Math.round(198 + lum * 56));
+      const g = Math.min(252, Math.round(146 + lum * 78));
+      const b = Math.min(225, Math.round(78 + lum * 76));
+      const a = clamp(0.30 + lum * 0.64, 0.10, 0.98);
+      const dotR = (1.85 + (d.inUzb ? uzbGlow * 0.55 : 0)) * p.scale * 0.68 * Math.sqrt(diveScale);
+
+      ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, dotR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (uzbGlow > 0.01) {
+      ctx.save();
+      ctx.beginPath();
+      let startedPath = false;
+      for (let i = 0; i < UZB_BORDER.length; i++) {
+        const bv = latLonToVec(UZB_BORDER[i][0], UZB_BORDER[i][1]);
+        const bp = projectGlobeVec(bv, camLat, camLon, radius, cx, cy);
+        if (bp.z < 0.04) continue;
+        if (!startedPath) { ctx.moveTo(bp.sx, bp.sy); startedPath = true; }
+        else ctx.lineTo(bp.sx, bp.sy);
+      }
+      if (startedPath) {
+        ctx.closePath();
+        ctx.fillStyle = `rgba(246, 196, 114, ${(0.12 * uzbGlow).toFixed(3)})`;
+        ctx.fill();
+        ctx.shadowColor = '#ffd27d';
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = `rgba(255, 226, 162, ${(0.94 * uzbGlow).toFixed(3)})`;
+        ctx.lineWidth = 3.0;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    const pMoscow = projectGlobeVec(vecMoscow, camLat, camLon, radius, cx, cy);
+    const pBukhara = projectGlobeVec(vecBukhara, camLat, camLon, radius, cx, cy);
+
+    if (flyProgress > 0.005) {
+      ctx.save();
+      const steps = 72;
+      const maxStep = Math.max(1, Math.floor(flyProgress * steps));
+
+      ctx.beginPath();
+      for (let s = 0; s <= steps; s++) {
+        const sv = slerpGC(s / steps, 0.045);
+        const sp = projectGlobeVec(sv, camLat, camLon, radius, cx, cy);
+        if (sp.z < 0.04) continue;
+        if (s === 0) ctx.moveTo(sp.sx, sp.sy);
+        else ctx.lineTo(sp.sx, sp.sy);
+      }
+      ctx.setLineDash([5, 9]);
+      ctx.strokeStyle = 'rgba(235, 186, 110, 0.24)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      for (let s = 0; s <= maxStep; s++) {
+        const u = Math.min(flyProgress, s / steps);
+        const sv = slerpGC(u, 0.045);
+        const sp = projectGlobeVec(sv, camLat, camLon, radius, cx, cy);
+        if (sp.z < 0.04) continue;
+        if (s === 0) ctx.moveTo(sp.sx, sp.sy);
+        else ctx.lineTo(sp.sx, sp.sy);
+      }
+      const pCur = projectGlobeVec(slerpGC(flyProgress, 0.045), camLat, camLon, radius, cx, cy);
+      ctx.lineTo(pCur.sx, pCur.sy);
+      ctx.shadowColor = '#ffc86b';
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = 'rgba(255, 222, 148, 0.94)';
+      ctx.lineWidth = 3.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const moscowAlpha = smoothstep(0.15, 0.9, t) * (1 - smoothstep(6.2, 8.2, t));
+    drawGlobeBeacon(pMoscow, MOSCOW.city, MOSCOW.name, t, moscowAlpha, false);
+
+    const bukharaAlpha = smoothstep(3.2, 5.2, t) * (1 - smoothstep(11.1, 11.75, t));
+    drawGlobeBeacon(pBukhara, BUKHARA.city, BUKHARA.name, t + 0.4, bukharaAlpha, true);
+
+    if (t >= 1.55 && t <= 10.6) {
+      const planeAlpha = smoothstep(1.55, 2.0, t) * (1 - smoothstep(9.5, 10.5, t));
+      const pNow = projectGlobeVec(slerpGC(flyProgress, 0.045), camLat, camLon, radius, cx, cy);
+      const eps = 0.015;
+      const pAhead = projectGlobeVec(slerpGC(Math.min(1, flyProgress + eps), 0.045), camLat, camLon, radius, cx, cy);
+      const pBehind = projectGlobeVec(slerpGC(Math.max(0, flyProgress - eps), 0.045), camLat, camLon, radius, cx, cy);
+      const ang = Math.atan2(pAhead.sy - pBehind.sy, pAhead.sx - pBehind.sx);
+      drawGoldenAirplane(pNow.sx, pNow.sy, ang, 78, Math.sin(t * 2.2) * 0.4, planeAlpha);
+    }
+
+    const counterAlpha = smoothstep(1.4, 2.3, t) * (1 - smoothstep(10.7, 11.45, t));
+    if (counterAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = counterAlpha;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(232, 198, 148, 0.88)';
+      ctx.font = '500 24px "Cormorant Garamond", "Palatino Linotype", Georgia, serif';
+      ctx.letterSpacing = '8px';
+      ctx.fillText('ORAMIZDA', W * 0.5 + 4, 224);
+      ctx.letterSpacing = '0px';
+
+      const curKm = Math.round(TOTAL_KM * flyProgress);
+      const kmFormatted = curKm >= 1000
+        ? `${Math.floor(curKm / 1000)} ${String(curKm % 1000).padStart(3, '0')} km`
+        : `${curKm} km`;
+
+      ctx.fillStyle = '#fff5e4';
+      ctx.shadowColor = 'rgba(240, 185, 102, 0.35)';
+      ctx.shadowBlur = 24;
+      ctx.font = '400 104px "Cormorant Garamond", "Palatino Linotype", Georgia, serif';
+      ctx.fillText(kmFormatted, W * 0.5, 326);
+      ctx.restore();
+    }
+
+    if (diveT > 0.01) {
+      const flashA = Math.pow(diveT, 1.8);
+      const fg = ctx.createRadialGradient(W*0.5, H*0.52, 10, W*0.5, H*0.52, H*0.75);
+      fg.addColorStop(0, `rgba(255, 224, 166, ${(flashA * 0.95).toFixed(3)})`);
+      fg.addColorStop(0.5, `rgba(24, 16, 12, ${(flashA * 0.92).toFixed(3)})`);
+      fg.addColorStop(1, `rgba(4, 3, 5, ${flashA.toFixed(3)})`);
+      ctx.fillStyle = fg;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  function heartSdf(nx, ny) {
+    const x = Math.abs(nx);
+    const y = -ny + 0.18;
+    const a = x*x + y*y - 0.72;
+    return a*a*a - (x*x)*(y*y*y)*1.25;
+  }
+
+  // ==================== SCENE 2: NIGHT SKYSCRAPER LED SHOW ====================
+  function renderSkyscraperScene(t, dimForLetter = 0) {
+    const localT = Math.max(0, t - 11.6);
+    const camZoom = 1.0 + 0.062 * smoothstep(0, 18.0, localT);
+    const camPanY = lerp(14, -18, smoothstep(0, 18.0, localT));
+
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.5 + camPanY);
+    ctx.scale(camZoom, camZoom);
+    ctx.translate(-W * 0.5, -H * 0.5);
+
+    ctx.drawImage(skyscraperImg, 0, 0, W, H);
+
+    const shimmerA = 0.07 + 0.04 * Math.sin(t * 3.1);
+    const streetGlow = ctx.createRadialGradient(W*0.5, H*0.86, 60, W*0.5, H*0.86, 560);
+    streetGlow.addColorStop(0, `rgba(255, 196, 112, ${shimmerA.toFixed(3)})`);
+    streetGlow.addColorStop(1, 'rgba(255, 180, 90, 0)');
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = streetGlow;
+    ctx.fillRect(0, H * 0.55, W, H * 0.45);
+    ctx.globalCompositeOperation = 'source-over';
+
+    const bLeft = 311.5, bRecL = 407.2, bRecR = 671.4, bRight = 767.1;
+    const bTopCenter = 312.8, bTopWing = 322.9, bBottom = 1729.9;
+    const bWidth = bRight - bLeft;
+    const bHeight = bBottom - bTopCenter;
+
+    const ledOn = smoothstep(13.0, 14.3, t);
+    const photoReveal = smoothstep(17.0, 19.2, t);
+
+    if (ledOn > 0.005) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const amb = ctx.createRadialGradient(
+        W * 0.5, bTopCenter + bHeight * 0.42, 80,
+        W * 0.5, bTopCenter + bHeight * 0.45, 520
+      );
+      amb.addColorStop(0, `rgba(255, 112, 156, ${(0.28 * ledOn).toFixed(3)})`);
+      amb.addColorStop(0.55, `rgba(218, 86, 128, ${(0.11 * ledOn).toFixed(3)})`);
+      amb.addColorStop(1, 'rgba(180, 50, 95, 0)');
+      ctx.fillStyle = amb;
+      ctx.fillRect(80, 140, W - 160, H - 220);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(bLeft, bTopWing);
+      ctx.lineTo(bRecL, bTopWing);
+      ctx.lineTo(bRecL, bTopCenter);
+      ctx.lineTo(bRecR, bTopCenter);
+      ctx.lineTo(bRecR, bTopWing);
+      ctx.lineTo(bRight, bTopWing);
+      ctx.lineTo(bRight, bBottom);
+      ctx.lineTo(bLeft, bBottom);
+      ctx.closePath();
+      ctx.clip();
+
+      const expandR = easeOutCubic(clamp((t - 13.0) / 1.9, 0, 1)) * 1.35;
+      const cellW = bWidth / LED_COLS;
+      const cellH = bHeight / LED_ROWS;
+      const heartBeat = 1.0 + 0.055 * Math.sin((t - 13.0) * 5.2);
+
+      ctx.fillStyle = `rgba(92, 24, 48, ${(0.42 * ledOn).toFixed(3)})`;
+      ctx.fillRect(bLeft, bTopCenter, bWidth, bHeight);
+
+      const photoEndRow = HEADER_ROWS + PHOTO_ROWS;
+
+      for (let r = 0; r < LED_ROWS; r++) {
+        const py = bTopCenter + (r + 0.5) * cellH;
+        const nyNorm = r / LED_ROWS;
+        const isWingTopGap = py < bTopWing;
+
+        for (let c = 0; c < LED_COLS; c++) {
+          const px = bLeft + (c + 0.5) * cellW;
+          if (isWingTopGap && (px < bRecL || px > bRecR)) continue;
+          if (Math.abs(px - bRecL) < 2.4 || Math.abs(px - bRecR) < 2.4) continue;
+
+          const nxNorm = c / LED_COLS;
+          const distFromIgnite = Math.hypot((nxNorm - 0.5) * 1.1, (nyNorm - 0.28) * 1.35);
+          if (distFromIgnite > expandR) continue;
+
+          const edgeWave = smoothstep(expandR, expandR - 0.12, distFromIgnite);
+          let rr = 218, gg = 76, bb = 122, alpha = 0.72 * edgeWave;
+
+          const heartCenterY = lerp(0.22, 0.112, photoReveal);
+          const heartScale = lerp(0.115, 0.070, photoReveal) * heartBeat;
+          const hnx = (nxNorm - 0.5) * (bWidth / bHeight) / heartScale;
+          const hny = (nyNorm - heartCenterY) / heartScale;
+          const hVal = heartSdf(hnx, hny);
+
+          if (hVal <= 0) {
+            const core = clamp(-hVal * 3.2, 0, 1);
+            rr = 255;
+            gg = Math.round(lerp(168, 244, core));
+            bb = Math.round(lerp(198, 248, core));
+            alpha = 0.97 * edgeWave;
+          } else if (hVal < 0.16) {
+            const halo = 1 - hVal / 0.16;
+            rr = Math.round(lerp(216, 255, halo * 0.7));
+            gg = Math.round(lerp(72, 152, halo * 0.7));
+            bb = Math.round(lerp(118, 185, halo * 0.7));
+            alpha = lerp(0.74, 0.92, halo) * edgeWave;
+          } else if (r >= HEADER_ROWS && r < photoEndRow && photoReveal > 0.005 && portraitPixels) {
+            const prRow = r - HEADER_ROWS;
+            const rowFrac = prRow / PHOTO_ROWS;
+            const scanFront = photoReveal * 1.28;
+            const rowReveal = smoothstep(rowFrac - 0.02, rowFrac + 0.16, scanFront);
+
+            if (rowReveal > 0.005) {
+              const idx = (prRow * LED_COLS + c) * 4;
+              let pr = portraitPixels[idx];
+              let pg = portraitPixels[idx + 1];
+              let pb = portraitPixels[idx + 2];
+
+              const vigX = smoothstep(0.0, 0.06, nxNorm) * smoothstep(1.0, 0.94, nxNorm);
+              const vigY = smoothstep(0.0, 0.07, rowFrac) * smoothstep(1.0, 0.88, rowFrac);
+              const vig = 0.28 + 0.72 * (vigX * vigY);
+
+              pr = Math.min(255, Math.round((22 + pr * 0.98) * vig + (1 - vig) * 198));
+              pg = Math.min(255, Math.round((12 + pg * 0.94) * vig + (1 - vig) * 62));
+              pb = Math.min(255, Math.round((16 + pb * 0.93) * vig + (1 - vig) * 106));
+
+              const waveDist = Math.abs(scanFront - rowFrac);
+              const spark = Math.max(0, 1 - waveDist / 0.06) * (photoReveal < 0.98 ? 1 : 0);
+
+              rr = Math.min(255, Math.round(lerp(rr, pr, rowReveal) + spark * 90));
+              gg = Math.min(255, Math.round(lerp(gg, pg, rowReveal) + spark * 80));
+              bb = Math.min(255, Math.round(lerp(bb, pb, rowReveal) + spark * 60));
+              alpha = lerp(alpha, 0.94, rowReveal);
+            }
+          } else {
+            const pulse = 0.88 + 0.12 * Math.sin(nxNorm * 9 + nyNorm * 14 - t * 3.0);
+            rr = Math.round(205 * pulse);
+            gg = Math.round(62 * pulse);
+            bb = Math.round(108 * pulse);
+            alpha = 0.70 * edgeWave;
+          }
+
+          ctx.fillStyle = `rgba(${rr},${gg},${bb},${alpha.toFixed(3)})`;
+          ctx.fillRect(px - cellW * 0.37, py - cellH * 0.37, cellW * 0.74, cellH * 0.74);
+        }
+      }
+
+      const nameIn = smoothstep(14.0, 15.2, t);
+      if (nameIn > 0.01) {
+        ctx.save();
+        ctx.textAlign = 'center';
+        const nameY = lerp(bTopCenter + bHeight * 0.48, bBottom - 86, easeInOutCubic(photoReveal));
+        const nameScale = lerp(1.0, 0.86, easeInOutCubic(photoReveal));
+
+        ctx.translate(W * 0.5, nameY);
+        ctx.scale(nameScale, nameScale);
+
+        ctx.shadowColor = 'rgba(255, 145, 185, 0.96)';
+        ctx.shadowBlur = 28;
+        ctx.fillStyle = `rgba(255, 244, 228, ${(nameIn * lerp(0.98, 0.95, photoReveal)).toFixed(3)})`;
+        ctx.font = 'italic 96px "Great Vibes", "Gabriola", "Cormorant Garamond", Georgia, cursive';
+        ctx.fillText('Shahnoza', 0, 0);
+
+        const subAlpha = nameIn * (1 - smoothstep(16.8, 17.8, t));
+        if (subAlpha > 0.01) {
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = `rgba(255, 234, 214, ${subAlpha.toFixed(3)})`;
+          ctx.font = '600 24px "Cormorant Garamond", "Palatino Linotype", Georgia, serif';
+          ctx.letterSpacing = '9px';
+          ctx.fillText('SEN UCHUN', 5, 58);
+          ctx.letterSpacing = '0px';
+        }
+        ctx.restore();
+      }
+
+      ctx.fillStyle = 'rgba(6, 8, 14, 0.28)';
+      const numMullions = 26;
+      for (let m = 1; m < numMullions; m++) {
+        const mx = bLeft + (bWidth / numMullions) * m;
+        ctx.fillRect(mx - 0.8, bTopCenter, 1.6, bHeight);
+      }
+      ctx.fillStyle = 'rgba(4, 5, 10, 0.52)';
+      ctx.fillRect(bRecL - 2.2, bTopCenter, 4.4, bHeight);
+      ctx.fillRect(bRecR - 2.2, bTopCenter, 4.4, bHeight);
+
+      ctx.restore();
+    }
+
+    const skyTextAlpha = smoothstep(14.3, 15.6, t) * (1 - dimForLetter * 0.88);
+    if (skyTextAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = skyTextAlpha;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f8ead4';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+      ctx.shadowBlur = 18;
+      ctx.font = 'italic 42px "Cormorant Garamond", "Palatino Linotype", Georgia, serif';
+      ctx.fillText('Oramizda 2 648 km —', W * 0.5, 186);
+      ctx.fillText('lekin yuragim shu yerda', W * 0.5, 240);
+      ctx.restore();
+    }
+
+    if (t >= 12.0 && t <= 14.2) {
+      const pProg = clamp((t - 12.0) / 2.1, 0, 1);
+      const px = lerp(920, 170, easeInOutCubic(pProg));
+      const py = 590 - Math.sin(pProg * Math.PI) * 55;
+      const pAlpha = smoothstep(12.0, 12.35, t) * (1 - smoothstep(13.7, 14.2, t));
+      drawGoldenAirplane(px, py, Math.PI + 0.12, 82, 0.3, pAlpha);
+    }
+
+    ctx.restore();
+
+    if (t < 12.45) {
+      const fadeIn = 1 - smoothstep(11.6, 12.45, t);
+      ctx.fillStyle = `rgba(12, 8, 7, ${fadeIn.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (dimForLetter > 0.005) {
+      ctx.fillStyle = `rgba(7, 5, 8, ${(dimForLetter * 0.62).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  // ==================== SCENE 3: 3D UNFOLDING PARCHMENT LETTER ====================
+  const LETTER_LINES = [
+    { text: "Sevgilim ❤️  Hayotim mazmuni 😘", delay: 0.0, bold: true },
+    { text: "", delay: 0.35, spacer: true },
+    { text: "Kirib kelayotgan yangi yiling bilan", delay: 0.55 },
+    { text: "tabriklayman! Kelayotgan yangi yil senga", delay: 1.05 },
+    { text: "baxt va omad olib kelsin.", delay: 1.55 },
+    { text: "", delay: 1.85, spacer: true },
+    { text: "Seni juda-juda qattiq sevaman, keyingi", delay: 2.05 },
+    { text: "yangi yilni birga nishonlash nasib qilsin 🤲", delay: 2.60 },
+    { text: "Doim birga bo'laylik, boshqa ayriliqda,", delay: 3.20 },
+    { text: "bir-birimizdan uzoqda yashamaylik...", delay: 3.75 },
+    { text: "", delay: 4.10, spacer: true },
+    { text: "Sani sevaman, xotinjon 💋", delay: 4.35, bold: true }
+  ];
+
+  function drawFoldPanel3D(cx, hingeY, width, height, angleRad, isTopFlap) {
+    const cosA = Math.cos(angleRad);
+    const sinA = Math.sin(angleRad);
+    const dir = isTopFlap ? -1 : 1;
+    const tipY = hingeY + dir * height * cosA;
+    const persp = 1 + sinA * 0.14;
+    const halfBase = width * 0.5;
+    const halfTip = halfBase * persp;
+
+    ctx.beginPath();
+    ctx.moveTo(cx - halfBase, hingeY);
+    ctx.lineTo(cx + halfBase, hingeY);
+    ctx.lineTo(cx + halfTip, tipY);
+    ctx.lineTo(cx - halfTip, tipY);
+    ctx.closePath();
+
+    const backFacing = cosA < 0;
+    const shade = backFacing ? lerp(0.86, 0.97, -cosA) : lerp(0.89, 1.0, cosA);
+    const r1 = Math.round(246 * shade), g1 = Math.round(225 * shade), b1 = Math.round(196 * shade);
+    const r2 = Math.round(236 * shade), g2 = Math.round(211 * shade), b2 = Math.round(178 * shade);
+    const grad = ctx.createLinearGradient(cx, hingeY, cx, tipY);
+    grad.addColorStop(0, `rgb(${r2},${g2},${b2})`);
+    grad.addColorStop(1, `rgb(${r1},${g1},${b1})`);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  function renderLetterScene(t) {
+    if (t >= 24.6 && t <= 26.5) {
+      const flyIn = clamp((t - 24.6) / 1.65, 0, 1);
+      const e = easeOutCubic(flyIn);
+      const px = lerp(790, W * 0.5, e);
+      const py = lerp(470, H * 0.49, e);
+      const sz = lerp(68, 145, flyIn);
+      const pAlpha = smoothstep(24.6, 24.95, t) * (1 - smoothstep(26.05, 26.48, t));
+      drawGoldenAirplane(px, py, Math.PI * 0.78 + flyIn * 0.35, sz, 0.2, pAlpha);
+    }
+
+    if (t < 26.05) return;
+
+    const cardAppear = smoothstep(26.05, 26.45, t);
+    const topUnfold = easeInOutCubic(clamp((t - 26.35) / 1.05, 0, 1));
+    const botUnfold = easeInOutCubic(clamp((t - 27.05) / 1.10, 0, 1));
+
+    const cardW = 884;
+    const topH = 400, midH = 430, botH = 340;
+    const totalH = topH + midH + botH;
+    const cardX = (W - cardW) * 0.5;
+    const cardTop = (H - totalH) * 0.5 - 10;
+    const hinge1Y = cardTop + topH;
+    const hinge2Y = hinge1Y + midH;
+
+    ctx.save();
+    ctx.globalAlpha = cardAppear;
+
+    const floatY = Math.sin(t * 1.4) * 5;
+    ctx.translate(0, floatY);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.68)';
+    ctx.shadowBlur = 55;
+    ctx.shadowOffsetY = 24;
+    ctx.fillStyle = 'rgba(235, 208, 174, 0.04)';
+    const visTop = lerp(hinge1Y, cardTop, topUnfold);
+    const visBot = lerp(hinge2Y, cardTop + totalH, botUnfold);
+    ctx.beginPath();
+    ctx.roundRect(cardX, visTop, cardW, visBot - visTop, 16);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = '#f4dec1';
+    ctx.fillRect(cardX, hinge1Y, cardW, midH);
+
+    if (topUnfold > 0.99 && botUnfold > 0.99) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardTop, cardW, totalH, 16);
+      ctx.clip();
+
+      const fullGrad = ctx.createLinearGradient(cardX, cardTop, cardX + cardW * 0.25, cardTop + totalH);
+      fullGrad.addColorStop(0, '#f8e5ca');
+      fullGrad.addColorStop(0.70, '#f4ddc0');
+      fullGrad.addColorStop(0.715, '#ebd0ae');
+      fullGrad.addColorStop(1, '#efd5b4');
+      ctx.fillStyle = fullGrad;
+      ctx.fillRect(cardX, cardTop, cardW, totalH);
+
+      // Single clean stationery crease separating letter body from 90-day countdown footer
+      ctx.strokeStyle = 'rgba(208, 174, 134, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cardX + 26, hinge2Y);
+      ctx.lineTo(cardX + cardW - 26, hinge2Y);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 248, 236, 0.65)';
+      ctx.beginPath();
+      ctx.moveTo(cardX + 26, hinge2Y + 2);
+      ctx.lineTo(cardX + cardW - 26, hinge2Y + 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(168, 122, 72, 0.34)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cardX + 24, cardTop + 24, cardW - 48, totalH - 48);
+
+      ctx.restore();
+    } else {
+      const botAngle = lerp(Math.PI * 0.96, 0, botUnfold);
+      drawFoldPanel3D(W * 0.5, hinge2Y, cardW, botH, botAngle, false);
+
+      const topAngle = lerp(Math.PI * 0.97, 0, topUnfold);
+      drawFoldPanel3D(W * 0.5, hinge1Y, cardW, topH, topAngle, true);
+
+      if (topUnfold < 0.35) {
+        const sealA = 1 - topUnfold / 0.35;
+        ctx.save();
+        ctx.globalAlpha = sealA;
+        ctx.fillStyle = '#c9934b';
+        ctx.shadowColor = 'rgba(60, 30, 10, 0.35)';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(W * 0.5, hinge1Y + midH * 0.48, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    const inkStart = 27.95;
+    if (t > inkStart) {
+      const inkT = t - inkStart;
+      const leftPad = cardX + 66;
+
+      const greetA = smoothstep(0.0, 0.85, inkT);
+      if (greetA > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = greetA * cardAppear;
+        ctx.fillStyle = '#361c14';
+        ctx.textAlign = 'left';
+        ctx.font = 'italic 600 60px "Cormorant Garamond", "Palatino Linotype", Georgia, serif';
+        ctx.fillText('Shahnoza,', leftPad, cardTop + 116);
+        ctx.restore();
+      }
+
+      let curY = cardTop + 194;
+      for (let i = 0; i < LETTER_LINES.length; i++) {
+        const ln = LETTER_LINES[i];
+        if (ln.spacer) {
+          curY += 20;
+          continue;
+        }
+        const lineA = smoothstep(ln.delay + 0.35, ln.delay + 1.15, inkT);
+        if (lineA > 0.01) {
+          const slideY = (1 - easeOutCubic(lineA)) * 12;
+          ctx.save();
+          ctx.globalAlpha = lineA * cardAppear;
+          ctx.fillStyle = ln.bold ? '#2d150f' : '#3d2219';
+          ctx.textAlign = 'left';
+          ctx.font = ln.bold
+            ? 'italic 600 36px "Cormorant Garamond", "Palatino Linotype", Georgia, serif'
+            : 'italic 400 35px "Cormorant Garamond", "Palatino Linotype", Georgia, serif';
+          ctx.fillText(ln.text, leftPad, curY + slideY);
+          ctx.restore();
+        }
+        curY += 48;
+      }
+
+      const sigA = smoothstep(5.1, 6.0, inkT);
+      if (sigA > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = sigA * cardAppear;
+        ctx.fillStyle = '#361c14';
+        ctx.textAlign = 'right';
+        ctx.font = 'italic 600 46px "Cormorant Garamond", "Palatino Linotype", Georgia, serif';
+        ctx.fillText('— Abdulaziz', cardX + cardW - 68, hinge2Y - 34);
+        ctx.restore();
+      }
+
+      const countA = smoothstep(5.7, 6.8, inkT);
+      if (countA > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = countA * cardAppear;
+        ctx.textAlign = 'center';
+
+        const starStyle = 'rgba(165, 116, 66, 0.78)';
+        drawFourPointStar(W * 0.5 - 48, hinge2Y + 46, 6.5, starStyle);
+        drawFourPointStar(W * 0.5, hinge2Y + 46, 9.0, starStyle);
+        drawFourPointStar(W * 0.5 + 48, hinge2Y + 46, 6.5, starStyle);
+
+        ctx.fillStyle = '#6f4b32';
+        ctx.font = '600 24px "Cormorant Garamond", "Palatino Linotype", Georgia, serif';
+        ctx.letterSpacing = '7px';
+        ctx.fillText("KO'RISHISHIMIZGA", W * 0.5 + 4, hinge2Y + 108);
+        ctx.letterSpacing = '0px';
+
+        ctx.fillStyle = '#2e1610';
+        ctx.font = '500 82px "Cormorant Garamond", "Palatino Linotype", Georgia, serif';
+        ctx.fillText('90 kun qoldi', W * 0.5, hinge2Y + 202);
+
+        ctx.fillStyle = 'rgba(116, 78, 52, 0.88)';
+        ctx.font = 'italic 28px "Cormorant Garamond", "Palatino Linotype", Georgia, serif';
+        ctx.fillText('Yangi 2027-yilimiz muborak bo‘lsin ✨', W * 0.5, hinge2Y + 270);
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function renderParticles(t) {
+    ctx.save();
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const px = (p.x + p.vx * t + Math.sin(t * 0.9 + p.phase) * 24 + W * 10) % W;
+      const py = (p.y + p.vy * t + H * 10) % H;
+      const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.8 + p.phase));
+      ctx.fillStyle = p.gold
+        ? `rgba(252, 212, 138, ${(0.38 * tw).toFixed(3)})`
+        : `rgba(255, 245, 235, ${(0.30 * tw).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = touchSparks.length - 1; i >= 0; i--) {
+      const sp = touchSparks[i];
+      const age = t - sp.born;
+      if (age < 0 || age > 1.1) {
+        if (age > 1.1) touchSparks.splice(i, 1);
+        continue;
+      }
+      const prog = age / 1.1;
+      const sx = sp.x + sp.vx * age;
+      const sy = sp.y + sp.vy * age + 95 * age * age;
+      ctx.fillStyle = `rgba(255, 220, 148, ${(1 - prog).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sp.r * (1 - prog * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  let currentAnimTime = 0;
+  let hudShown = false;
+
+  function renderFrame(t) {
+    currentAnimTime = t;
+    if (!assetsReady) return;
+
+    if (t < 11.6) {
+      renderGlobeScene(t);
+    } else if (t < 11.85) {
+      renderGlobeScene(t);
+      ctx.save();
+      ctx.globalAlpha = smoothstep(11.6, 11.85, t);
+      renderSkyscraperScene(t, 0);
+      ctx.restore();
+    } else {
+      const dimLetter = smoothstep(24.7, 26.5, t);
+      renderSkyscraperScene(t, dimLetter);
+      if (t >= 24.6) {
+        renderLetterScene(t);
+      }
+    }
+
+    renderParticles(t);
+
+    if (!IS_CAPTURE && started && t > 35.5 && !hudShown) {
+      hudShown = true;
+      document.getElementById('hud-controls').classList.add('visible');
+    }
+  }
+
+  window.renderAtTime = (t) => {
+    renderFrame(t);
+    return true;
+  };
+
+  let started = false;
+  let startWallMs = 0;
+  let jumpOffset = 0;
+  let rafId = null;
+
+  const music = document.getElementById('bg-music');
+  const introOverlay = document.getElementById('intro-overlay');
+  const startBtn = document.getElementById('start-btn');
+  const muteBtn = document.getElementById('mute-btn');
+  const hudControls = document.getElementById('hud-controls');
+
+  function tick(now) {
+    if (!started) return;
+    const elapsed = (now - startWallMs) / 1000 + jumpOffset;
+    renderFrame(elapsed);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startExperience(fromTime = 0) {
+    started = true;
+    hudShown = fromTime >= 35.5;
+    if (hudShown) hudControls.classList.add('visible');
+    else hudControls.classList.remove('visible');
+
+    introOverlay.classList.add('hidden');
+    muteBtn.classList.add('visible');
+    jumpOffset = fromTime;
+    startWallMs = performance.now();
+
+    if (fromTime === 0) {
+      music.currentTime = 0;
+    }
+    music.play().catch(() => {});
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  startBtn.addEventListener('click', () => startExperience(0));
+
+  document.getElementById('replay-btn').addEventListener('click', () => {
+    music.currentTime = 0;
+    startExperience(0);
+  });
+
+  document.getElementById('view-tower-btn').addEventListener('click', () => {
+    startExperience(16.8);
+  });
+
+  document.getElementById('view-letter-btn').addEventListener('click', () => {
+    startExperience(26.0);
+  });
+
+  muteBtn.addEventListener('click', () => {
+    music.muted = !music.muted;
+    muteBtn.textContent = music.muted ? '🔇' : '🔊';
+  });
+})();
+</script>
+</body>
+</html>
